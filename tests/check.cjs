@@ -21,3 +21,4 @@ assert.equal(S.step(s),s);
 console.log('OK',s);
 require('./replay.cjs');
 require('./save.cjs');
+require('./frontier.cjs');
