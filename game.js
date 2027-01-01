@@ -10,6 +10,7 @@ try {
      triple(x.stock,60)&&Number.isInteger(x.hour)&&x.hour>=0&&x.hour<=48&&
      Number.isFinite(x.temp)&&x.temp<=24&&[0,1,2].includes(x.heat)) state=x;
 } catch { saved=false; }
+state.replay=Replay.restore(state);
 const rooms=['Генераторная','Шахта','Теплица'], resources=['Энергия','Уголь','Еда'];
 const colors=['#68ceff','#ffa451','#81e3a9'];
 function scene(i,n) {
@@ -62,6 +63,7 @@ function promptReset(end){
  dialog.showModal();
 }
 function tick(){
+ if(state.replay) state.replay+=Replay.decision(state);
  state=Shift.step(state);
  const end=Shift.result(state);
  if(end) promptReset(end); else render();
@@ -73,7 +75,7 @@ $('speed').onclick=()=>{speed=speed===4?1:speed*2;if(timer){stop();play()}render
 [...$('heat').children].forEach((b,i)=>b.onclick=()=>{state.heat=i;render()});
 $('restart').onclick=()=>promptReset('');
 $('cancel').onclick=()=>dialog.close();
-$('reset').onclick=()=>{dialog.close();state=Shift.start();render()};
+$('reset').onclick=()=>{dialog.close();state=Shift.start();state.replay='ZS1-';render()};
 help.ontoggle=()=>{if(help.open){stop();render()}};
 document.onvisibilitychange=()=>{if(document.hidden){stop();render()}};
 render();

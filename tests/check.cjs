@@ -19,3 +19,4 @@ for(let h=0;h<48;h++){
 assert.equal(S.result(s),'Смена завершена!');
 assert.equal(S.step(s),s);
 console.log('OK',s);
+require('./replay.cjs');

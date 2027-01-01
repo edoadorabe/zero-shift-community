@@ -24,8 +24,19 @@
 <div id="rooms"></div>
 <div class="between"><b id="temp"></b><div id="heat"><button>Выкл</button><button>Эко</button><button>Макс</button></div></div>
 <div class="between actions"><button id="run">▶ Старт</button><button id="tick">+1 час</button><button id="speed">×1</button></div>
+<button id="reviewOpen">Разбор смены · код повтора</button>
 <p id="status" role="status"></p>
 <details><summary>Как выжить</summary>Назначь пятого работника кнопкой +. Для перевода сначала нажми −. В каждой комнате до трёх мест. Числа справа показывают запас из 60 и изменение за час. Запасы и температура должны оставаться выше нуля. Ниже +12 °C выработка падает на четверть. Мощный обогрев расходует больше угля и энергии. Погода меняется каждые 8 часов. На скорости ×1 один час длится секунду. При открытой справке время стоит.</details>
 </main>
 <dialog><h2></h2><p></p><button id="cancel">Назад</button> <button id="reset">Новая смена</button></dialog>
-<script src="sim.js"></script><script src="game.js"></script></html>
+<script src="sim.js"></script><dialog id="review" aria-label="Разбор смены">
+<div class="between"><b>Разбор смены</b><button id="reviewClose">Закрыть</button></div>
+<p>Код хранит только решения по часам. Просмотр чужой партии не меняет твоё сохранение.</p>
+<textarea id="code" aria-label="Код повтора" rows="3" placeholder="ZS1-…"></textarea>
+<div class="between"><button id="read">Посмотреть</button><button id="copy">Копировать код</button></div>
+<p id="message" role="status"></p>
+<section id="info" hidden><div id="summary"></div>
+<input type="range" id="hour" min="0" aria-label="Час смены">
+<p id="move"></p><b id="outcome"></b></section>
+</dialog>
+<script src="replay.js"></script><script src="game.js"></script><script src="review.js"></script></html>
