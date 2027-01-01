@@ -2,12 +2,12 @@
 const $ = id=>document.getElementById(id);
 const dialog=document.querySelector('dialog'), help=document.querySelector('details');
 const key='zero-shift.community.1';
-let state=Shift.start(), timer, speed=1, saved=true;
+let state=Frontier.start(), timer, speed=1, saved=true;
 try {
   const x=JSON.parse(localStorage.getItem(key));
   if(x) state=Save.validate(x);
 } catch { saved=false; }
-state.replay=Replay.restore(state);
+if(!state.jobs)state.replay=Replay.restore(state);
 let rooms,resources;
 function roomLabels(){
   rooms=tr(['Генераторная','Шахта','Теплица'],['Generator','Coal mine','Greenhouse']);
@@ -30,7 +30,7 @@ rooms.forEach((name,i)=>{
  const el=document.createElement('section');
  el.className='room';
  el.innerHTML='<div class="staff"><b>'+name+'</b><div><button aria-label="'+tr('Снять работника — ','Remove worker — ')+name+'">−</button><b></b><button aria-label="'+tr('Добавить работника — ','Assign worker — ')+name+'">+</button></div></div><div class="stock"></div>';
- el.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{state=Shift.assign(state,i,j?1:-1);render()});
+ el.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{state=(state.jobs?Frontier.quick:Shift.assign)(state,i,j?1:-1);render()});
  $('rooms').append(el);
 });
 }
@@ -44,14 +44,16 @@ function sign(v){return (v>0?'+':'')+v}
 $('snow').innerHTML=Array.from({length:85},(_,i)=>
   '<circle cx="'+(i*137%480)+'" cy="'+(i*73%150)+'" r="'+(i%3*.45+.7)+'"/>').join('');
 function render(){
- const s=state, end=translate(Shift.result(s)), free=5-s.crew.reduce((a,b)=>a+b);
+ const s=state, end=translate(Shift.result(s)), free=s.jobs?s.jobs.filter(j=>!j).length:5-s.crew.reduce((a,b)=>a+b);
  const f=Math.min(5,Math.floor(s.hour/8)), [t,label]=Shift.fronts[f];
- const delta=Shift.rates(s), change=Shift.step(s).temp-s.temp;
+ const engine=s.jobs?Frontier:Shift;
+ const delta=engine.rates(s), change=engine.step(s).temp-s.temp;
  document.querySelector('.sky').dataset.front=f;
  $('weather').textContent=t+'° · '+translate(label);
  $('clock').textContent=s.hour+tr(' / 48 ч',' / 48 h');
  document.querySelector('progress').value=s.hour;
  $('forecast').textContent=f<5?tr('Через ','In ')+(8-s.hour%8)+tr(' ч · ',' h · ')+translate(Shift.fronts[f+1][1])+' '+Shift.fronts[f+1][0]+' °C':tr('До конца смены · ','Remaining · ')+(48-s.hour)+tr(' ч',' h');
+ showOperations(s);
  $('free').textContent=tr('Свободно ','Idle ')+free+'/5';
  [...$('rooms').children].forEach((el,i)=>{
    el.querySelector('svg')?.remove();
@@ -76,13 +78,15 @@ function promptReset(end){
  stop();render();
  dialog.querySelector('h2').textContent=end||tr('Начать заново?','Restart shift?');
  dialog.querySelector('p').textContent=end?tr('Пройдено часов — ','Hours survived — ')+state.hour+tr(' из 48.',' of 48.'):tr('Текущий прогресс будет потерян.','This will erase your current progress.');
+ if(end&&state.jobs)dialog.querySelector('p').textContent+=' '+score(state);
  dialog.showModal();
 }
 function tick(){
- if(state.replay) state.replay+=Replay.decision(state);
- state=Shift.step(state);
+ if(!state.jobs&&state.replay) state.replay+=Replay.decision(state);
+ const previous=state;
+ state=(state.jobs?Frontier:Shift).step(state);
  const end=translate(Shift.result(state));
- if(end) promptReset(end); else render();
+ if(end) promptReset(end); else {render();if(state.jobs)notifyShift(previous,state)}
 }
 function play(){help.open=false;timer=setInterval(tick,1000/speed)}
 $('run').onclick=()=>{if(timer) stop(); else play();render()};
@@ -91,7 +95,7 @@ $('speed').onclick=()=>{speed=speed===4?1:speed*2;if(timer){stop();play()}render
 [...$('heat').children].forEach((b,i)=>b.onclick=()=>{state.heat=i;render()});
 $('restart').onclick=()=>promptReset('');
 $('cancel').onclick=()=>dialog.close();
-$('reset').onclick=()=>{dialog.close();saved=true;state=Shift.start();state.replay='ZS1-';render()};
+$('reset').onclick=()=>{dialog.close();saved=true;state=Frontier.start();render()};
 help.ontoggle=()=>{if(help.open){stop();render()}};
 document.onvisibilitychange=()=>{if(document.hidden){stop();render()}};
 render();
