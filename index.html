@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Нулевая смена · Community Edition</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<header><strong>НУЛЕВАЯ СМЕНА</strong><small>COMMUNITY EDITION</small><button id="restart">Заново</button></header>
+<section class="sky">
+<svg viewBox="0 0 480 150" preserveAspectRatio="none" aria-hidden="true">
+<circle cx="360" cy="40" r="26" fill="#ffe2ae"/>
+<path fill="#7494a5" d="M0 94L120 48 160 68 250 19 320 67 400 43 480 88V150H0"/>
+<path fill="#d2e3e7" d="M172 61L250 19 305 57 257 39 266 52 231 42 204 60 216 48"/>
+<path fill="#345364" d="M0 64L98 98 180 65 311 101 433 62 480 79V150H0"/>
+<path fill="#9ebac6" d="M0 100Q180 134 480 88V150H0"/>
+<g stroke="#203441" stroke-width="3"><path d="M313 112L325 17 337 112M319 65L335 95H316L331 66ZM311 42H339" fill="none"/>
+<path fill="#435664" d="M132 137L163 89H293L317 137Z"/><path fill="#17232b" d="M182 137V103H271V137"/></g>
+<path stroke="#ecad60" stroke-width="4" d="M194 135V110H259V135M325 17V11"/>
+<path fill="#182632" d="M0 115L163 134 308 134 480 108V150H0"/>
+<path stroke="#7d95a2" d="M226 112V135M175 136L131 150M282 136L326 150"/>
+<circle cx="325" cy="11" r="4" fill="tomato"/></svg>
+<div id="weather"></div><div id="clock"></div></section>
+<progress max="48" value="0"></progress>
+<div id="forecast"></div>
+<div class="between"><b>Пост 01 · продержись 48 ч</b><span id="free"></span></div>
+<div id="rooms"></div>
+<div class="between"><b id="temp"></b><div id="heat"><button>Выкл</button><button>Эко</button><button>Макс</button></div></div>
+<div class="between actions"><button id="run">▶ Старт</button><button id="tick">+1 час</button><button id="speed">×1</button></div>
+<p id="status" role="status"></p>
+<details><summary>Как выжить</summary>Назначь пятого работника кнопкой +. Для перевода сначала нажми −. В каждой комнате до трёх мест. Числа справа показывают запас из 60 и изменение за час. Запасы и температура должны оставаться выше нуля. Ниже +12 °C выработка падает на четверть. Мощный обогрев расходует больше угля и энергии. Погода меняется каждые 8 часов. На скорости ×1 один час длится секунду. При открытой справке время стоит.</details>
+</main>
+<dialog><h2></h2><p></p><button id="cancel">Назад</button> <button id="reset">Новая смена</button></dialog>
+<script src="sim.js"></script><script src="game.js"></script></html>
