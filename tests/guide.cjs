@@ -14,6 +14,19 @@ assert.equal(G.next({...ready,hour:47}).step,'late');
 assert.equal(G.next({...first,hour:47}).step,'late');
 assert.equal(G.next({...ready,hour:48}),null);
 assert.deepEqual(first,F.start(42));
+// At hour 46 the scout can still reach the depot and return at hour 48.
+const late={...first,hour:46};
+assert.deepEqual(G.next(late),{step:'scout',missing:1,pair:[4]});
+assert.equal(G.next(F.assign(late,4,3)).missing,2);
+assert.deepEqual(G.next({...F.assign(ready,4,3),hour:46}),{step:'crew',missing:1});
+const wrongPair=F.quick(late,1,-1);
+assert.deepEqual(G.next(wrongPair),{step:'scout',missing:0,pair:[1,4]});
+assert.equal(F.send(wrongPair,1),wrongPair);
+assert.equal(G.next(F.quick(late,0,-1)).hours,2);
+const three=F.assign(F.assign({...ready,hour:46},0,0),1,0);
+assert.deepEqual(G.next(three),{step:'scout',missing:0,pair:[0,1]});
+assert.equal(G.next({...three,hour:47}).step,'late');
+assert.equal(G.next({...late,hour:45}).step,'crew');
 const station=F.send(ready,2);
 assert.equal(G.next(station),null);
 const midway=F.restore(JSON.parse(JSON.stringify(F.step(F.send(ready,1)))));
@@ -31,4 +44,18 @@ const full=F.read('ZS2-0042-'+'12322100'.repeat(8)+'12344101'.repeat(2)).at(-1);
 assert.deepEqual(full.stock,[21,60,16]);
 assert.equal(full.cargo,17);
 assert.equal(F.step(F.restore(full)).cargo,17);
+// Cancelling an import keeps the current preference. Applying it starts
+// a different shift, just as loading its autosave on a fresh page would.
+const vm=require('node:vm');
+const elements={};
+const ui=vm.createContext({
+  $:id=>elements[id]??={close(){}},render(){},state:first,guideSkipped:true, saved:true,midway
+});
+vm.runInContext(require('node:fs').readFileSync(require.resolve('../transfer.js'),'utf8'),ui);
+elements.apply.onclick();
+assert.equal(ui.guideSkipped,true);
+vm.runInContext('pending=midway',ui);
+elements.apply.onclick();
+assert.equal(ui.state,midway);
+assert.equal(ui.guideSkipped,false);
 console.log('Depot guide OK');

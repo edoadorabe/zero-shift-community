@@ -22,6 +22,13 @@ function guideText(s,inPanel=false){
           'Asya is idle. Close Scout and tap − in Generator to free Tim.')
      : tr('Ася свободна. Нажми − в генераторной, чтобы освободить Тима, затем открой «Вылазки».',
      'Asya is idle. Tap − in Generator to free Tim, then open Scout.');
+   case 'scout':
+     if(hint.missing===2) return tr('Чтобы успеть на склад, освободи Тима и ещё одного жителя в «Жителях».',
+       'To make it back in time, free Tim and one other worker in Crew.');
+     if(hint.missing===1) return tr('Успеете только с Тимом. Освободи его в «Жителях».',
+       'Only Tim can get the team back in time. Free him in Crew.');
+     return hint.pair.map(i=>names()[i]).join(' + ')+tr(' не успеют. В «Жителях» оставь свободными Тима и одного напарника.',
+       ' will be too late. In Crew, leave only Tim and one partner idle.');
    case 'crew': return crewPrompt(hint.missing);
    case 'ready': {
      const pair=hint.pair.map(i=>names()[i]).join(' + ');
@@ -29,7 +36,7 @@ function guideText(s,inPanel=false){
        (inPanel?'':tr(' Открой «Вылазки».',' Open Scout.'));
    }
    case 'travel': return routes()[1]+tr(' · до возвращения ',' · back in ')+duration;
-   case 'late': return (hint.pair?hint.pair.map(i=>names()[i]).join(' + ')+' · ':'')+tr('Отряд не успеет вернуться со склада до конца смены.',
+   case 'late': return (hint.pair.length===2?hint.pair.map(i=>names()[i]).join(' + ')+' · ':'')+tr('Отряд не успеет вернуться со склада до конца смены.',
      'The team cannot return from the depot before the shift ends.');
  }
 }

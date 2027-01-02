@@ -5,15 +5,20 @@ const DepotGuide=((engine,base)=>{
     if(skipped || !s.jobs || s.trips || base.result(s)) return null;
     if(s.route) return s.route===1 ? {step:'travel',hours:engine.eta(s)} : null;
     const pair=s.jobs.flatMap((job,i)=>job===0?[i]:[]).slice(0,2);
-    if(pair.length<2){
-      // Try the shortest possible crew before suggesting reassignment.
-      const preview=engine.assign(engine.assign(s,3,0),pair.find(i=>i!==3)??4,0);
-      if(!engine.send(preview,1).route) return {step:'late'};
-      if(s.hour===0 && s.jobs.join('')==='12310') return {step:'start'};
-      return {step:'crew',missing:2-pair.length};
-    }
     const trip=engine.send(s,1);
-    return trip===s ? {step:'late',pair} : {step:'ready',pair,hours:engine.eta(trip)};
+    if(trip!==s) return {step:'ready',pair,hours:engine.eta(trip)};
+
+    // Compare the normal route with the scout's shortcut. Only the first
+    // two idle workers travel, so Tim may be idle but outside that pair.
+    const scout=3;
+    const preview={...s,jobs:[1,2,3,0,0],crew:[1,1,1]};
+    if(engine.send(preview,1)===preview) return {step:'late',pair};
+    if(s.hour===0 && s.jobs.join('')==='12310') return {step:'start'};
+    const normalHours=engine.eta({...s,left:engine.missions[1].distance});
+    if(s.hour+normalHours>48 && !pair.includes(scout)){
+      return {step:'scout',missing:2-pair.length,pair};
+    }
+    return {step:'crew',missing:2-pair.length};
   }
   function returned(before,s,skipped=false){
     return !skipped && before.route===1 && before.trips===0 && s.trips===1 && !base.result(s);
