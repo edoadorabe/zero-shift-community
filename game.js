@@ -54,6 +54,9 @@ function render(){
  document.querySelector('progress').value=s.hour;
  $('forecast').textContent=f<5?tr('Через ','In ')+(8-s.hour%8)+tr(' ч · ',' h · ')+translate(Shift.fronts[f+1][1])+' '+Shift.fronts[f+1][0]+' °C':tr('До конца смены · ','Remaining · ')+(48-s.hour)+tr(' ч',' h');
  showOperations(s);
+ const hint=guideText(s);
+ $('guide').hidden=!hint;
+ $('guideText').textContent=hint;
  $('free').textContent=tr('Свободно ','Idle ')+free+'/5';
  [...$('rooms').children].forEach((el,i)=>{
    el.querySelector('svg')?.remove();
@@ -71,7 +74,7 @@ function render(){
  $('run').textContent=timer?tr('Ⅱ Пауза','Ⅱ Pause'):tr('▶ Старт','▶ Start');
  $('speed').textContent='×'+speed;
  try{if(saved)localStorage.setItem(key,JSON.stringify(s))} catch {saved=false}
- $('status').textContent=(saved?'':tr('Сохранение недоступно. ','Autosave unavailable. '))+(end|| (s.temp<12?tr('Холод! Выработка упала на 25%.','Cold! Production down 25%.'):free?tr('Назначь свободных работников кнопкой +.','Use + to assign idle workers.'):tr('Следи за расходом. Ни один запас не должен упасть до нуля.','Keep all supplies above zero.')));
+ $('status').textContent=(saved?'':tr('Сохранение недоступно. ','Autosave unavailable. '))+(end|| (s.temp<12?tr('Холод! Выработка упала на 25%.','Cold! Production down 25%.'):free&&!hint?tr('Назначь свободных работников кнопкой +.','Use + to assign idle workers.'):tr('Следи за расходом. Ни один запас не должен упасть до нуля.','Keep all supplies above zero.')));
 }
 function stop(){clearInterval(timer);timer=null}
 function promptReset(end){
@@ -95,7 +98,8 @@ $('speed').onclick=()=>{speed=speed===4?1:speed*2;if(timer){stop();play()}render
 [...$('heat').children].forEach((b,i)=>b.onclick=()=>{state.heat=i;render()});
 $('restart').onclick=()=>promptReset('');
 $('cancel').onclick=()=>dialog.close();
-$('reset').onclick=()=>{dialog.close();saved=true;state=Frontier.start();render()};
+$('skipGuide').onclick=()=>{guideSkipped=true;render();$('operations').children[1].focus()};
+$('reset').onclick=()=>{dialog.close();guideSkipped=false;saved=true;state=Frontier.start();render()};
 help.ontoggle=()=>{if(help.open){stop();render()}};
 document.onvisibilitychange=()=>{if(document.hidden){stop();render()}};
 render();

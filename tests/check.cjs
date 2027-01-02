@@ -22,3 +22,4 @@ console.log('OK',s);
 require('./replay.cjs');
 require('./save.cjs');
 require('./frontier.cjs');
+require('./guide.cjs');

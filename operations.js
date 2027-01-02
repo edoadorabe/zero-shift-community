@@ -6,6 +6,33 @@ const routes=()=>tr(['','Склад у тоннеля','Полярная ста�
 const events=()=>tr(['','Пурга','Оттепель','Гололёд'],['','Whiteout','Thaw','Ice']);
 const panel=document.getElementById('panel');
 document.getElementById('leave').onclick=()=>panel.close();
+// UI preference for this shift only. A replay contains no tutorial flags.
+let guideSkipped=false;
+function crewPrompt(missing){
+ return missing===1 ? tr('Освободи ещё одного жителя кнопкой −.','Use − to free one more worker.')
+   : tr('Освободи двоих кнопкой −.','Use − to free two workers.');
+}
+function guideText(s,inPanel=false){
+ const hint=DepotGuide.next(s,guideSkipped);
+ if(!hint)return '';
+ const duration=hint.hours ? hint.hours+tr(' ч',' h') : '';
+ switch(hint.step){
+   case 'start': return inPanel
+     ? tr('Ася свободна. Закрой окно и нажми − в генераторной, чтобы освободить Тима.',
+          'Asya is idle. Close Scout and tap − in Generator to free Tim.')
+     : tr('Ася свободна. Нажми − в генераторной, чтобы освободить Тима, затем открой «Вылазки».',
+     'Asya is idle. Tap − in Generator to free Tim, then open Scout.');
+   case 'crew': return crewPrompt(hint.missing);
+   case 'ready': {
+     const pair=hint.pair.map(i=>names()[i]).join(' + ');
+     return pair+' · '+routes()[1]+' · '+duration+tr(' туда и обратно.',' round trip.')+
+       (inPanel?'':tr(' Открой «Вылазки».',' Open Scout.'));
+   }
+   case 'travel': return routes()[1]+tr(' · до возвращения ',' · back in ')+duration;
+   case 'late': return (hint.pair?hint.pair.map(i=>names()[i]).join(' + ')+' · ':'')+tr('Отряд не успеет вернуться со склада до конца смены.',
+     'The team cannot return from the depot before the shift ends.');
+ }
+}
 function badges(s){
  return [
   [s.trips>0,tr('Первый выход','First patrol')],
@@ -68,7 +95,9 @@ function openPanel(i){
       ' · '+s.left+tr(' км · до возврата ',' km · due in ')+Frontier.eta(s)+tr(' ч',' h'));
    else {
      const team=names().filter((_,k)=>!s.jobs[k]).slice(0,2);
-     html='<p>'+ (team.length<2?tr('Освободи двух жителей кнопкой − в комнатах.','Free two workers with − in the rooms.'):team.join(' + '))+'</p>';
+     const hint=guideText(s,true);
+     const fallback=team.length<2?crewPrompt(2-team.length):team.join(' + ');
+     html=ended?'':'<p>'+(hint||fallback)+'</p>';
      for(const id of [1,2]){
        const next=Frontier.send(s,id);
        const loot=Frontier.missions[id].loot.map((n,k)=>resources[k]+' +'+n).join(' · ');
@@ -102,8 +131,14 @@ function notifyShift(before,s){
  const returned=s.trips>before.trips;
  if(!returned&&(!w.event||w.event===Frontier.weather(before).event))return;
  let msg='';
- if(returned)msg+='<p>'+tr('Отряд вернулся. Назначь двоих жителей заново.','Team back. Reassign both workers.')+'</p><p>'+
-   resources.map((r,i)=>r+' +'+Frontier.missions[before.route].loot[i]).join(' · ')+'</p>';
+ if(returned){
+   const reminder=DepotGuide.returned(before,s,guideSkipped)
+     ? tr('Отряд вернулся со склада. Назначь обоих на работу в «Жителях».',
+          'Back from the depot. Reassign both workers in Crew.')
+     : tr('Отряд вернулся. Назначь двоих жителей заново.','Team back. Reassign both workers.');
+   msg+='<p>'+reminder+'</p><p>'+tr('Привезли · ','Delivered · ')+
+   resources.map((r,i)=>r+' '+Frontier.missions[before.route].loot[i]).join(' · ')+'</p>';
+ }
  if(w.event)msg+='<p>'+events()[w.event]+' · '+w.temp+' °C · '+(w.slow?tr('путь дольше','slower travel'):tr('теплеет','warming'))+'</p>';
  showPanel(tr('Сводка · час ','Update · hour ')+s.hour,msg);
 }
