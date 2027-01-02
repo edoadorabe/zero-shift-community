@@ -12,11 +12,22 @@ Five workers, three production rooms, 48 hours. A cold front is coming. How long
 
 Extract the source and open index.html in a modern browser. For consistent local saves use a fixed address. Run `python3 -m http.server 8080 --bind 127.0.0.1` from this folder and visit http://127.0.0.1:8080/. No build step or external packages required.
 
-Select **EN** or **RU** in the header. Switching language pauses the clock and preserves progress. Assign one spare worker with +. Release a worker with − to move them to another room. Press **+1 hour** for a single hour or **Start** for continuous play. Heat levels are off, eco and maximum. Production drops by 25% below 12°C. Keep all stocks and temperature above zero through hour 48.
+Select **EN** or **RU** in the header. Switching language pauses the clock and preserves progress. Use + to assign an idle worker or leave Asya free for a trip. Release a worker with − to move them to another room. Press **+1 hour** for a single hour or **Start** for continuous play. Heat levels are off, eco and maximum. Production drops by 25% below 12°C. Keep all stocks and temperature above zero through hour 48.
 
 ## Explore the surface
 
-Open **Crew** and free Tim, the scout. With Asya idle you can send them to the tunnel depot via **Scout**. Two workers leave until they return. The team moves at 2 km/h or 1 km/h in storms and ice. Tim cuts the route by 2 km. The weather schedule is seeded, so a replay experiences exactly the same delays.
+### First trip to the tunnel depot
+
+1. At hour 0, Asya is idle. Tap **−** in **Generator** to free Tim. Lev stays at work, but power production falls while Tim is away.
+2. Open **Scout**. Check that the first two idle workers in **Crew** are **Tim + Asya**. Tim shortens the route by 2 km. The round-trip time on **Send** accounts for changing weather. If the team would return after hour 48, you cannot send it.
+3. Choose **Tunnel depot** for coal or **Polar station** for more food. Close the panel and advance time with **+1 hour**. The team stays unavailable until it returns.
+4. Check **Delivered** in the update, then reassign both workers in **Crew**. Each resource caps at 60, so some cargo may go to waste.
+
+**Skip guide** hides the hints without moving anyone. Closing Scout leaves the hints on. The skip choice stays out of saves and replays. Reloading, importing a shift or starting over resets it.
+
+To see the depot run without changing your shift, paste `ZS2-0042-1234410112344101` into **Review shift** and select **View**. After two hours with Eco heating, the team has delivered 17 units and stocks are 25 power, 35 coal and 20 food.
+
+### Construction and stats
 
 **Build** adds a turbine, crusher or hydroponics room. Each costs 8 power and 6 coal and contributes 0.5 units per hour before cold penalties. Check **Stats** for expedition cargo, hours of bad weather, minimum temperature and four achievements for this shift.
 
