@@ -43,6 +43,7 @@ $('import').onchange=async e=>{
 $('apply').onclick=()=>{
   if(!pending)return;
   state=pending;
+  guideSkipped=false;
   saved=true;
   transfer.close();
   render();

@@ -61,3 +61,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #8ee8ff;outline-off
 #panel article button:enabled{color:#10202c;background:#ffb352}
 #panel .badge{padding:9px;background:#21323e;border-radius:6px}
 #panel .earned{color:#a6f6ca;background:#1a493c}
+
+#guide:not([hidden]){display:flex;align-items:center;gap:10px;margin:8px 0;padding:9px 10px;
+ background:#192c39;border-left:3px solid #ffb352;color:#f5e1c4;font-size:14px;line-height:1.4}
+#skipGuide{flex:none;padding:0 8px;font-size:13px}
